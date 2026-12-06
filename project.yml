@@ -1,0 +1,20 @@
+name: Jarvis
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Jarvis:
+    type: application
+    platform: iOS
+    sources:
+      - path: 1.swift
+      - path: 3.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.jarvis
+        SWIFT_VERSION: "5.0"
+    info:
+      properties:
+        NSMicrophoneUsageDescription: "JARVIS uses your microphone to listen to voice commands."
+        NSSpeechRecognitionUsageDescription: "JARVIS uses speech recognition to understand your commands."
