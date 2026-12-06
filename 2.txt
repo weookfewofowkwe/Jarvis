@@ -1,0 +1,11 @@
+Add these keys to the app target's Info tab (or Info.plist):
+
+Privacy - Microphone Usage Description
+Value: J.A.R.V.I.S. uses the microphone to hear your voice commands.
+
+Privacy - Speech Recognition Usage Description
+Value: J.A.R.V.I.S. converts your voice commands into text.
+
+If using a manually managed Info.plist, the keys are:
+NSMicrophoneUsageDescription
+NSSpeechRecognitionUsageDescription
