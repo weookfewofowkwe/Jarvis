@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b13;color:#8eeaff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;flex-direction:column;align-items:center;
+ padding:25px 16px;
+}
+h1{letter-spacing:9px;font-size:28px;margin:20px 0 5px}
+.sub{color:#547d91;font-size:12px;letter-spacing:4px}
+.core{
+ width:190px;height:190px;border-radius:50%;
+ border:2px solid #32cfff;margin:45px auto 25px;
+ display:grid;place-items:center;
+ box-shadow:0 0 25px #008cff, inset 0 0 30px #008cff55;
+ animation:pulse 3s infinite;
+}
+.core span{font-size:65px;text-shadow:0 0 20px #00cfff}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #008cff,inset 0 0 40px #008cff88}
+}
+.status{color:#65eaff;font-size:13px;letter-spacing:3px}
+.panel{
+ width:100%;max-width:500px;border:1px solid #174b68;
+ background:#071522;padding:17px;border-radius:12px;margin-top:25px;
+}
+#log{height:190px;overflow:auto;font-size:14px;line-height:1.6}
+.controls{display:flex;gap:9px;margin-top:15px}
+input{
+ flex:1;min-width:0;background:#020a12;color:#fff;
+ border:1px solid #216080;padding:13px;border-radius:7px;
+}
+button{
+ background:#087eae;color:white;border:0;border-radius:7px;
+ padding:12px 15px;font-weight:bold;
+}
+.mic{width:100%;margin-top:12px;padding:15px}
+.small{color:#547d91;font-size:11px;text-align:center;margin-top:25px}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<div class="sub">PERSONAL AI INTERFACE</div>
+<div class="core"><span>◉</span></div>
+<div class="status" id="status">SYSTEM ONLINE</div>
+
+<div class="panel">
+ <div id="log">JARVIS: Good day. All systems are online.</div>
+ <div class="controls">
+  <input id="message" placeholder="Enter a command...">
+  <button onclick="send()">SEND</button>
+ </div>
+ <button class="mic" onclick="listen()">🎙 SPEAK TO JARVIS</button>
+</div>
+<div class="small">J.A.R.V.I.S. WEB INTERFACE · VERSION 1.0</div>
+
+<script>
+const log=document.getElementById("log");
+const status=document.getElementById("status");
+
+function reply(text){
+ const line=document.createElement("div");
+ line.textContent="JARVIS: "+text;
+ log.appendChild(line);
+ log.scrollTop=log.scrollHeight;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.rate=0.95;
+  speechSynthesis.speak(voice);
+ }
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ const line=document.createElement("div");
+ line.textContent="YOU: "+text;
+ log.appendChild(line);
+ input.value="";
+ const q=text.toLowerCase();
+ if(q.includes("hello")||q.includes("hi")){
+  reply("Hello. How may I assist you?");
+ }else if(q.includes("time")){
+  reply("The current time is "+new Date().toLocaleTimeString());
+ }else if(q.includes("date")){
+  reply("Today is "+new Date().toLocaleDateString());
+ }else if(q.includes("your name")){
+  reply("I am JARVIS, your personal assistant.");
+ }else if(q.includes("help")){
+  reply("You can ask me for the time, date, or say hello.");
+ }else{
+  reply("I heard you. My AI connection has not been configured yet.");
+ }
+}
+
+function listen(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){
+  reply("Speech recognition is not supported in this browser.");
+  return;
+ }
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.onstart=()=>status.textContent="LISTENING...";
+ recognition.onend=()=>status.textContent="SYSTEM ONLINE";
+ recognition.onresult=e=>{
+  document.getElementById("message").value=e.results[0][0].transcript;
+  send();
+ };
+ recognition.onerror=()=>reply("I could not access speech recognition.");
+ recognition.start();
+}
+
+document.getElementById("message").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+</script>
+</body>
+</html>
