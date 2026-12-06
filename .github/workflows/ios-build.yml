@@ -1,0 +1,28 @@
+name: Build JARVIS iOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build iOS Simulator app
+        run: xcodebuild -project Jarvis.xcodeproj -scheme Jarvis -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-Simulator-Build
+          path: build/Build/Products/Debug-iphonesimulator/Jarvis.app
